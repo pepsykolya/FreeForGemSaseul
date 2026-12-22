@@ -1,15 +1,19 @@
 # FreeForGemSaseul (ffgs) — SASEUL (SL) GPU miner for NVIDIA and AMD
 
-> **SASEUL 2.3.0.0 hard fork on 2026-11-30 00:00 UTC: update to ffgs 0.5.5 before it.** Older versions build the
-> block header the old way after the fork, and all their shares and blocks are rejected. 0.5.5 mines exactly as
-> 0.5.4 until the fork and switches by itself (CHANGELOG).
+> **0.5.6:** the screen is a live table per GPU (as in FreeForGem); AMD undervolt from the flight sheet on Linux /
+> HiveOS: `--lock-cclock 1400 --vdd 675 --lock-mclock 96` = RX 6800 XT 5.9 GH/s at 65 W, **91 MH/W**; everything is put
+> back when ffgs stops ([CHANGELOG](CHANGELOG.md), [HIVEOS.md](HIVEOS.md)).
 
 Fast CUDA / OpenCL miner for **SASEUL (SL)** — the resource-chain PoW of [saseul.com](https://saseul.com)
 (single SHA-256 over `previous_blockhash + header + nonce`).
 
 - Linux x86_64, **HiveOS** and **Windows x64**; NVIDIA Pascal … Blackwell (GTX 10xx – RTX 50xx), driver 525+
 - **AMD Radeon** (new in 0.4.0, OpenCL, tuned for RDNA2: RX 6800 XT 9.0–9.9 GH/s) — the same binary picks the
-  backend itself (`--backend auto|cuda|amd`); tested on Windows, Linux AMD not tested yet ([MANUAL 5b](MANUAL.md#5b-amd-gpus-new-in-040))
+  backend itself (`--backend auto|cuda|amd`); Windows, Linux and HiveOS ([MANUAL 5b](MANUAL.md#5b-amd-gpus-new-in-040))
+- **AMD undervolt on Linux / HiveOS** (new in 0.5.6, no HiveOS tools needed): `--lock-cclock`, `--vdd` (RX 6800 / 6800 XT /
+  6900 XT), `--lock-mclock 96`; put back on exit, Ctrl-C and after a crash ([HIVEOS.md](HIVEOS.md))
+- **Table screen** (new in 0.5.6, `--ui`): one row per GPU — GH/s, temperature, fan, watts, MH/W, clocks, offsets —
+  updated in place; the log file and HiveOS stats stay line by line
 - **Undervolt auto-tuner** `--auto-uv` (NVIDIA, new in 0.5.1; coarse-to-fine since 0.5.4, typically ~3.5–11.5 min): finds the highest stable core offset itself, checks it while mining (MANUAL 5c)
 - **Automatic core clock lock** `--auto-lock` (NVIDIA, new in 0.5.4): measures several locks per GPU, each at its own undervolt, and keeps the most efficient one ([MANUAL 5e](MANUAL.md#5e-automatic-core-clock-lock---auto-lock-new-in-054))
 - **GPU clock control** built in (NVIDIA): `--lock-cclock`, `--lock-mclock`, `--coffset`, `--moffset`, `--plimit` — one value or a per-GPU list for mixed rigs (0.5.4: a shorter list repeats its last value, `x` = leave alone, `=0` = offset 0, `--dry-run` shows what would be set)

@@ -369,8 +369,10 @@ ffgs can set the clocks of the GPUs it mines on:
   `--devices`: every GPU in nvidia-smi / HiveOS order; with `--devices 2,0` the first value is for GPU2). An empty entry,
   `-`, `0` or `x` (also `X`, `skip`) leaves that GPU's setting alone: `--devices 0,1,2 --lock-cclock 1400,,1560`.
 - **A shorter list repeats its last value** for the remaining GPUs (the HiveOS OC rule, 0.5.4; a log line says so:
-  `--lock-cclock: 2 values for 3 GPUs: the last one (1500) also applies to the remaining 1 GPU (HiveOS rule)`). More
-  values than GPUs, a value that is not a number or out of range: an error at start (exit 1, nothing changed). Write
+  `--lock-cclock: 2 values for 3 GPUs: the last one (1500) also applies to the remaining 1 GPU (HiveOS rule)`). **More
+  values than GPUs are ignored** (listpad: one flight sheet fits rigs with different GPU counts; a log line says
+  `... 4 values for 2 GPUs: the last 2 ignored`). `0` where 0 is not a valid value (e.g. `--uv-step 0`: the default
+  step) leaves that GPU at its default, like `-`. A value that is not a number or out of range: an error at start (exit 1, nothing changed). Write
   lists **without spaces** (HiveOS and the start scripts split arguments at spaces).
 - **`=0` sets an offset to exactly 0** (`--coffset`, `--moffset` only; 0.5.4): `--coffset 325,=0`. A plain `0` keeps
   meaning "leave alone" (in a HiveOS OC profile `0` means "set 0"; here write `=0`). Without `--coffset` the offset is
@@ -1141,8 +1143,10 @@ ffgs умеет выставлять частоты карт, на которы�
   `--devices` — все GPU в порядке nvidia-smi / HiveOS; при `--devices 2,0` первое значение — для GPU2). Пустое значение,
   `-`, `0` или `x` (и `X`, `skip`) — эту настройку на этой карте не трогать: `--devices 0,1,2 --lock-cclock 1400,,1560`.
 - **Короткий список — последнее значение повторяется** на остальные карты (правило OC HiveOS, 0.5.4; в логе строка
-  `... 2 values for 3 GPUs: the last one (1500) also applies to the remaining 1 GPU (HiveOS rule)`). Значений больше,
-  чем карт, не число, вне диапазона — ошибка на старте (код 1, ничего не меняется). Списки — **без пробелов** (HiveOS и
+  `... 2 values for 3 GPUs: the last one (1500) also applies to the remaining 1 GPU (HiveOS rule)`). **Значения сверх
+  числа карт не используются** (listpad: один полётный лист на риги с разным числом карт; в логе строка
+  `... 4 values for 2 GPUs: the last 2 ignored`). `0` там, где 0 недопустим (например `--uv-step 0` — шаг по умолчанию),
+  оставляет карте значение по умолчанию, как `-`. Не число, вне диапазона — ошибка на старте (код 1, ничего не меняется). Списки — **без пробелов** (HiveOS и
   стартовые скрипты делят аргументы по пробелам).
 - **`=0` ставит оффсет ровно 0** (только `--coffset`, `--moffset`; 0.5.4): `--coffset 325,=0`. Просто `0` по-прежнему
   значит «не трогать» (в OC-профиле HiveOS `0` = «поставить 0»; здесь пишите `=0`). Без `--coffset` оффсет вообще не

@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.5.6 — 2026-12-22
+- **The screen as a table, as in FreeForGem** (`--ui auto|table|lines|ascii|unicode`, default auto): a header (version,
+  pool, worker, network, arguments with secrets masked), a box-drawn table per GPU (GH/s, 5 min, temperature, fan, W, MH/W,
+  clocks, offsets, what ffgs set, notes) with the rig total, shares, the pool's view, a legend and the last messages,
+  updated in place every second (2 s in the HiveOS `miner` window, ASCII box there). The log lines still go to stdout and
+  `--log` unchanged (HiveOS stats, `miner log`); no terminal (service, systemd): lines as before. `--ui-dump N` writes
+  frames to `ffgs-ui-frames.txt`. HiveOS h-run.sh shows the table in the `miner` window (mixed NVIDIA + AMD rigs: the CUDA
+  process draws it, the AMD process logs to its file).
+- **AMD undervolt in the flight sheet / command line** (Linux, amdgpu sysfs, no HiveOS tools): `--lock-cclock MHz` =
+  core clock limit, `--vdd mV` = core voltage (RX 6800 / 6800 XT / 6900 XT), `--lock-mclock 96` = lowest memory state.
+  RX 6800 XT `--lock-cclock 2200 --vdd 875 --lock-mclock 96`: 9.2 GH/s at 158 W (stock 10.4 GH/s at 281 W).
+  Everything put back on exit, Ctrl-C, and after a crash or kill -9 at the next start; set again if another tool
+  (an OC profile) changes it while mining.
+- **AMD on Linux: `--lock-mclock`** (amd_clocks.h, amdgpu sysfs, any distribution): e.g. `--lock-mclock 96`. RX 6800 XT 1700 MHz:
+  113 -> 87 W, same hashrate. Only when given; put back on exit, Ctrl-C, and at the next start after a crash or kill -9.
+- **AMD on Linux: watts, temperature, fan and clocks** in the status line, table and API (hwmon), MH/W in HiveOS.
+- HIVEOS.md: undervolt profiles measured on a HiveOS RX 6800 XT.
+- **Per-GPU lists of any length** (owner's rule for all our miners, like the HiveOS OC lists): `--lock-cclock`,
+  `--lock-mclock`, `--coffset` / `--uv-offset`, `--moffset`, `--plimit`, `--temp-limit` / `--temp-stop` / `--temp-mem` /
+  `--temp-hotspot`, `--uv-min` / `--uv-max` / `--uv-step`. A shorter list gives its last value to the other GPUs (as
+  since 0.5.4); **values past the last mining GPU are now ignored** (before: `N values for M GPUs` stopped the miner, e.g.
+  a 4-GPU rig on a flight sheet written for an 8-GPU rig); `0` where 0 is not a valid value
+  (`--uv-step`: the default step) leaves that GPU at its default, like `-`.
+
 ## 0.5.5 — 2026-11-20 (SASEUL 2.3.0.0 hard fork)
 **Required update before the SASEUL 2.3.0.0 hard fork on 2026-11-30 00:00 UTC.** After the fork every older ffgs
 version builds the block header the old way: all its shares and blocks are rejected. 0.5.5 switches by itself at the

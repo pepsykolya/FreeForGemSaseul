@@ -58,9 +58,16 @@ if (( !single && nv > 0 && amd > 0 )) && amd_probe; then
       echo "ffgs: --api $spec for the CUDA process, --api ${amd_args[i+1]} for the AMD process"
     fi
   done
-  ./ffgs --backend cuda "${args[@]}" > >(exec tee --append "$log") 2>&1 &
+  # the table screen: the CUDA process draws it (its GPUs); the AMD process keeps log lines, in its log file only
+  ui_lines=0; [[ " ${args[*]} " == *" --ui lines "* || " ${args[*]} " == *" --ui off "* ]] && ui_lines=1
+  show_until_table() { trap '' INT; while IFS= read -r l; do printf '%s\n' "$l"; [[ $l == "ui: table on this terminal"* ]] && break; done; cat >/dev/null; }
+  ./ffgs --backend cuda "${args[@]}" > >(exec tee --append "$log" | show_until_table) 2>&1 &
   p1=$!
-  ./ffgs --backend amd "${amd_args[@]}" > >(exec tee --append "${CUSTOM_LOG_BASENAME}-amd.log") 2>&1 &
+  if (( ui_lines )); then
+    ./ffgs --backend amd "${amd_args[@]}" > >(exec tee --append "${CUSTOM_LOG_BASENAME}-amd.log") 2>&1 &
+  else
+    ./ffgs --backend amd --ui lines "${amd_args[@]}" > >(exec tee --append "${CUSTOM_LOG_BASENAME}-amd.log" >/dev/null) 2>&1 &
+  fi
   p2=$!
   trap 'kill $p1 $p2 2>/dev/null' EXIT INT TERM HUP   # stopping the miner stops both
   while kill -0 $p1 2>/dev/null && kill -0 $p2 2>/dev/null; do sleep 5; done   # one ended: stop the other too,
@@ -74,4 +81,7 @@ for i in "${!args[@]}"; do [[ ${args[i]} == --backend ]] && be=${args[i+1]:-auto
 [[ $be == auto ]] && (( nv == 0 && amd > 0 )) && be=amd
 [[ $be == amd ]] && amd_probe
 echo "$be $log" > "$runs"
-./ffgs "${args[@]}" 2>&1 | tee --append "$log"
+# the table screen (ffgs --ui, 0.5.6): ffgs draws it on the miner window itself; from its line "ui: table on this terminal" on
+# the log lines go to the log file only (miner log, h-stats.sh read it as before), else they would scroll over the table
+show_until_table() { trap '' INT; while IFS= read -r l; do printf '%s\n' "$l"; [[ $l == "ui: table on this terminal"* ]] && break; done; cat >/dev/null; }
+./ffgs "${args[@]}" 2>&1 | tee --append "$log" | show_until_table

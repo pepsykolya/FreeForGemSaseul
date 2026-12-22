@@ -50,6 +50,9 @@ manual way below — the result is the same.
 | Pass | empty |
 | Extra config arguments | empty, or e.g. `--eco` / `--devices 0,2` / `--backend amd` |
 
+The `miner` window shows the ffgs table screen (since 0.5.6; `--ui lines` in *Extra config arguments*: the log lines as
+before). The log file, `miner log` and the dashboard stats are the same in both modes.
+
 3. Apply the flight sheet. The miner log: `miner log` in the HiveOS shell, or `/var/log/miner/ffgs/ffgs.log`
    (mixed rigs: also `/var/log/miner/ffgs/ffgs-amd.log`).
 
@@ -131,10 +134,15 @@ ffgs then locks 5001, the lowest supported clock above 810, and says so in the l
 - **Mixed NVIDIA + AMD rigs**: the package starts two ffgs processes (CUDA and AMD) with the same pool and worker, and
   the dashboard shows all cards. With `--backend cuda|amd` or `--devices` in *Extra config arguments* there is only one
   process (that backend / those GPUs).
-- The ffgs clock options are NVIDIA only: set AMD clocks in the HiveOS OC profile (below). Temperatures and fans of
-  AMD GPUs come from HiveOS gpu-stats.
+- **Undervolt in the flight sheet** (Linux, root, any distribution: amdgpu sysfs only, no HiveOS tools): *Extra config
+  arguments* `--lock-cclock 2200 --vdd 875 --lock-mclock 96` = core clock limit, core voltage, lowest memory state.
+  Leave the HiveOS OC profile empty for the algorithm (`sha512256d`, the profile HiveOS uses for custom miners). Every
+  setting is put back when ffgs stops (also Ctrl-C, and after a crash or `kill -9` at the next start). `--vdd` is for
+  Navi 21 (RX 6800 / 6800 XT / 6900 XT) so far and needs `--lock-cclock`; `--lock-cclock` needs OverDrive in the kernel
+  (`amdgpu.ppfeaturemask` with 0x4000, set on HiveOS); `--lock-mclock` works on every amdgpu card. Lists per GPU as
+  for NVIDIA (`--vdd 875,850`). Values for an RX 6800 XT: the table below (use one step more if a card hangs).
 - Tested: the OpenCL backend and this package end-to-end (h-config → h-run → h-stats, Kavatar pool, shares accepted)
-  on Linux with NVIDIA's OpenCL, and the AMD kernel on an RX 6800 XT under Windows. **Not yet run on a HiveOS AMD rig.**
+  on Linux with NVIDIA's OpenCL, and the AMD kernel on an RX 6800 XT under Windows. Run on a HiveOS rig with an RX 6800 XT on 2026-12-22.
 
 #### AMD OC for SASEUL
 
@@ -173,6 +181,32 @@ Starting values (enter per card in the OC profile; then lower the voltage in 12�
 | RX 6900 XT | 2200–2300 | 881, then lower | stock | 750 / 1250 | ≈ 80/72 ≈ 10.8 GH/s at 2300 | **estimate**, untested |
 | RX 6700 XT / 6600 XT / 6600 | 2300–2400 | 900, then lower | stock | 750 / 1250 | ≈ 40 / 32 / 28 CU × 0.06 GH/s per CU·GHz | **estimate**, untested (gfx1031/1032; kernel built for any RDNA) |
 | Polaris RX 470–590, Vega 56/64, RX 5700 (XT) | stock clock, then undervolt | — | minimum / lowest MDPM | — | — | **untested** (portable OpenCL kernel; on GCN use Core state + VDD, Aggressive undervolting, lowest Memory state) |
+
+**Measured on HiveOS (RX 6800 XT XFX, HiveOS 0.6-229, 2026-12-22, 40 hex, 0 hardware errors; watts = `power1_average`):**
+
+All with Mem `1`, Core voltage offset `-250`, SoC clock 800 / SoC VDD max 800. VDD = the setting one step (25 mV) above the lowest that passed; 15 s verifying bench, 0 hardware errors. **Balance (best MH/W within -10% of the top hashrate): 2200 / 875.**
+
+| Core clock (set) | VDD | real MHz | real mV | GH/s | W | MH/W | lowest voltage tried |
+|---|---|---|---|---|---|---|---|
+| 1400 | 675 | 1351 | 650 | 5.85 | 64 | 90.9 | 625 hardware errors |
+| 1700 | 725 | 1638 | 693 | 7.08 | 86 | 82.6 | 700 ok |
+| 1800 | 750 | 1733 | 718 | 7.50 | 97 | 77.4 | 700 hang (725 ok: 7.49 / 90 W) |
+| 1900 | 775 | 1828 | 741 | 7.90 | 108 | 73.3 | 750 ok |
+| 2000 | 825 | 1933 | 787 | 8.36 | 128 | 65.1 | 775 hang |
+| 2100 | 850 | 1990 | 806 | 8.73 | 140 | 62.5 | 800 hang |
+| **2200** | **875** | **2114** | **833** | **9.15** | **155** | **59.1** | 825 hang; **mining: 9.24 GH/s, 158 W** |
+| 2300 | 925 | 2168 | 876 | 9.60 | 183 | 52.4 | 881 hang (900 ok) |
+| 2400 | 950 | 2288 | 966 | 10.01 | 242 | 41.4 | lower not tried |
+| card stock (no OC tool) | - | 2406 | 1006 | 10.39 | 281 | 37 | |
+
+- Hashrate per real MHz is the same as on Windows (4.33 GH/s per GHz): the kernel runs at the RDNA2 issue limit. Below ~881 mV (the Windows floor) Linux is more efficient; at 2200 MHz both are ~155-157 W.
+- **Memory clock `1`** = the lowest memory state (96 MHz): -29 W against the 1000 MHz HiveOS sets by default, same hashrate.
+- **Voltage needs both fields**: VDD is the floor, the offset -250 puts the voltage curve below it. With VDD alone the card took
+  1050 mV / 280 W at 2300 MHz.
+- An **empty profile is not stock**: HiveOS then sets 1400 MHz / 850 mV / memory 1000 (5.9 GH/s at 132-143 W).
+- Limits of this card: 1400 / 625, 2000 / 775 and 2300 / 881 (all with -250) failed; the table keeps a margin above them. Another
+  card needs its own check. After hardware errors or a hung GPU **reboot the rig**: putting the settings back is not enough.
+- HiveOS has no algorithm `saseul` in the OC list: use the default profile or the one active for the rig.
 
 Procedure (safe): change one card at a time; after each step run `miner stop`, then in the HiveOS shell
 `/hive/miners/custom/ffgs/ffgs --bench 60 --devices N` (N = the card's ffgs number; it re-checks the candidates on the
