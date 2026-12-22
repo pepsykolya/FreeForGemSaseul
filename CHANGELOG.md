@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.7 — 2026-12-22
+- **AMD on Windows: watts, temperature, fan (rpm) and clocks** in the log, table and API, read through ADLX of the Adrenalin
+  driver (read only, nothing is changed on the card). RX 6800 XT 2200 MHz / 881 mV: 9.25 GH/s, 164 W, 56 MH/W.
+
 ## 0.5.6 — 2026-12-22
 - **The screen as a table, as in FreeForGem** (`--ui auto|table|lines|ascii|unicode`, default auto): a header (version,
   pool, worker, network, arguments with secrets masked), a box-drawn table per GPU (GH/s, 5 min, temperature, fan, W, MH/W,

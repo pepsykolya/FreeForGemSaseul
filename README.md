@@ -1,5 +1,6 @@
 # FreeForGemSaseul (ffgs) — SASEUL (SL) GPU miner for NVIDIA and AMD
 
+> **0.5.7:** AMD on Windows shows watts, temperature, fan and clocks (from the Adrenalin driver, read only).
 > **0.5.6:** the screen is a live table per GPU (as in FreeForGem); AMD undervolt from the flight sheet on Linux /
 > HiveOS: `--lock-cclock 1400 --vdd 675 --lock-mclock 96` = RX 6800 XT 5.9 GH/s at 65 W, **91 MH/W**; everything is put
 > back when ffgs stops ([CHANGELOG](CHANGELOG.md), [HIVEOS.md](HIVEOS.md)).
