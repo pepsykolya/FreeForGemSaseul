@@ -1,5 +1,10 @@
 FreeForGemSaseul (ffgs) — SASEUL (SL) GPU miner. Copyright (c) 2026 FreeForGem.
 
-Free to use and redistribute in unmodified form. The miner contains a 1.0% dev fee; removing or altering it is not
+Free to use and redistribute in unmodified form. The miner contains a dev fee of 1% to the developer and 1% to the referrer you name
+(name your own wallet as the referrer and the total is 1%; with no referrer both shares go to the developer); removing or altering it is not
 permitted. Provided "as is", without warranty of any kind. Mining uses the GPU at full load: you are responsible for
 cooling, power and the settings of your hardware.
+
+When ffgs is installed and run as a Module of FreeForGem (https://github.com/pepsykolya/FreeForGem), the FreeForGem
+Binary License applies to it as well, section 9 "Modules": the fee above is the only fee while ffgs mines, and nothing
+is added to it by the freeforgem program.
